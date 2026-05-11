@@ -1,0 +1,320 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no">
+    <title>GEAX PROJECT - MOBILE FULL</title>
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+    <link href="https://fonts.googleapis.com/css2?family=Montserrat:wght@400;600;800&display=swap" rel="stylesheet">
+    <style>
+        :root { 
+            --bg-color: #030303;
+            --red-accent: #ff0000;
+            --red-glow: rgba(255, 0, 0, 0.7);
+            --text-white: #ffffff; 
+            --text-gray: #b0b0b0; 
+            --border-color: #1a1a1a; 
+            --panel-bg: #0a0a0a;
+        }
+
+        * { margin: 0; padding: 0; box-sizing: border-box; font-family: 'Montserrat', sans-serif; user-select: none; }
+        
+        body { 
+            background-color: var(--bg-color); 
+            color: var(--text-white); 
+            height: 100vh; 
+            display: flex; 
+            overflow: hidden;
+        }
+
+        /* ANIMAÇÃO DE FUNDO */
+        #falling-sticks { position: fixed; top: 0; left: 0; width: 100vw; height: 100vh; z-index: -1; opacity: 0.15; pointer-events: none; }
+
+        /* TELA DE CARREGAMENTO */
+        #loader-screen {
+            position: fixed; inset: 0; background: #000; z-index: 10000;
+            display: flex; flex-direction: column; align-items: center; justify-content: center;
+        }
+        .loader-logo { font-size: 30px; font-weight: 800; margin-bottom: 25px; }
+        .loader-logo span { color: var(--red-accent); text-shadow: 0 0 15px var(--red-glow); }
+        .loader-bar-container { width: 250px; height: 4px; background: #111; border-radius: 10px; overflow: hidden; border: 1px solid #1a1a1a;}
+        .loader-bar-progress { width: 0%; height: 100%; background: var(--red-accent); box-shadow: 0 0 20px var(--red-accent); }
+        .loader-text { margin-top: 15px; font-size: 10px; color: var(--red-accent); font-weight: 800; letter-spacing: 1px; }
+
+        /* LAYOUT PRINCIPAL (MOBILE) */
+        #app-container { display: none; width: 100%; height: 100%; display: flex; }
+
+        /* SIDEBAR COMPACTA */
+        #sidebar { 
+            width: 65px; background-color: #050505; border-right: 1px solid var(--border-color); 
+            display: flex; flex-direction: column; align-items: center; padding-top: 20px; z-index: 100;
+        }
+        .nav-links { list-style: none; width: 100%; }
+        .nav-links li { 
+            height: 60px; display: flex; align-items: center; justify-content: center; 
+            color: var(--text-gray); font-size: 20px; transition: 0.3s; position: relative;
+        }
+        .nav-links li.active { color: var(--red-accent); background: rgba(255,0,0,0.05); }
+        .nav-links li.active::after { content: ""; position: absolute; left: 0; top: 15px; bottom: 15px; width: 3px; background: var(--red-accent); box-shadow: 0 0 10px var(--red-accent); }
+
+        /* CONTEÚDO SCROLLABLE */
+        #main-content { flex: 1; padding: 20px; overflow-y: auto; background: radial-gradient(circle at top right, rgba(40,0,0,0.1), transparent); }
+        .tab-content { display: none; animation: fadeIn 0.3s ease; }
+        .tab-content.active { display: block; }
+        @keyframes fadeIn { from { opacity: 0; transform: translateY(10px); } to { opacity: 1; transform: translateY(0); } }
+
+        /* ESTILOS DE ELEMENTOS (SEUS ORIGINAIS) */
+        h1 { font-size: 24px; font-weight: 800; margin-bottom: 5px; }
+        .section-title { font-size: 11px; color: var(--red-accent); font-weight: 800; margin: 20px 0 12px; text-transform: uppercase; border-left: 3px solid var(--red-accent); padding-left: 10px; }
+        .box-wrapper { background: #080808; border: 1px solid var(--border-color); border-radius: 12px; padding: 15px; margin-bottom: 15px; }
+        
+        .slider-box { margin-bottom: 15px; }
+        .slider-info { display: flex; justify-content: space-between; font-size: 11px; color: #ccc; margin-bottom: 8px; font-weight: 600; }
+        .slider-info span:last-child { color: var(--red-accent); }
+        
+        input[type=range] { width: 100%; height: 5px; accent-color: var(--red-accent); margin-bottom: 10px; }
+
+        /* GRID PARA FUNÇÕES */
+        .grid-2 { display: grid; grid-template-columns: 1fr; gap: 10px; } /* Mobile force 1 column */
+        
+        .box-item { 
+            background: #0c0c0c; border: 1px solid var(--border-color); border-radius: 10px; 
+            padding: 12px; display: flex; justify-content: space-between; align-items: center; 
+        }
+        .box-info h3 { font-size: 13px; margin-bottom: 2px; }
+        .box-info p { font-size: 9px; color: var(--text-gray); }
+
+        /* SWITCHES */
+        .switch { position: relative; width: 38px; height: 20px; }
+        .switch input { opacity: 0; width: 0; height: 0; }
+        .slider { position: absolute; inset: 0; background: #222; border-radius: 20px; transition: 0.3s; cursor: pointer; }
+        .slider:before { content: ""; position: absolute; height: 14px; width: 14px; left: 3px; bottom: 3px; background: #fff; border-radius: 50%; transition: 0.3s; }
+        input:checked + .slider { background: var(--red-accent); }
+        input:checked + .slider:before { transform: translateX(18px); }
+
+        /* BOTÕES ANIMADOS */
+        .btn-animated-container { position: relative; padding: 2px; background: #111; border-radius: 8px; overflow: hidden; margin-top: 10px; }
+        .btn-animated { 
+            width: 100%; background: #050505; border: none; color: white; padding: 14px; 
+            border-radius: 6px; font-weight: 800; cursor: pointer; position: relative; z-index: 2; 
+            text-transform: uppercase; font-size: 11px; letter-spacing: 1px;
+        }
+
+        /* CONSOLE E CÓDIGOS */
+        #console-log { background: #000; height: 120px; border-radius: 8px; padding: 10px; font-family: monospace; font-size: 9px; color: #0f0; overflow-y: hidden; display: none; border: 1px solid #111; margin-top: 15px; }
+        .code-row { display: flex; justify-content: space-between; padding: 8px 0; border-bottom: 1px solid #111; font-size: 12px; }
+        .code-status { color: var(--red-accent); font-weight: 800; text-transform: uppercase; font-size: 10px; }
+        .code-status.injected { color: #0f0; text-shadow: 0 0 5px #0f0; }
+
+        /* TOAST */
+        #toast-container { position: fixed; bottom: 20px; left: 50%; transform: translateX(-50%); z-index: 11000; width: 80%; }
+        .toast { background: var(--red-accent); color: white; padding: 12px; border-radius: 8px; margin-top: 8px; font-weight: 700; font-size: 11px; text-align: center; box-shadow: 0 5px 15px rgba(0,0,0,0.5); }
+    </style>
+</head>
+<body>
+
+    <canvas id="falling-sticks"></canvas>
+
+    <div id="loader-screen">
+        <div class="loader-logo">GEAX <span>PROJECT</span></div>
+        <div class="loader-bar-container"><div class="loader-bar-progress" id="progress-bar"></div></div>
+        <div class="loader-text" id="loader-status">INICIALIZANDO MOBILE ENGINE...</div>
+    </div>
+
+    <div id="app-container" style="display:none;">
+        <nav id="sidebar">
+            <ul class="nav-links">
+                <li class="active" onclick="openTab('tab-game', this)"><i class="fas fa-gamepad"></i></li>
+                <li onclick="openTab('tab-sensi', this)"><i class="fas fa-bullseye"></i></li>
+                <li onclick="openTab('tab-funcoes', this)"><i class="fas fa-bolt"></i></li>
+                <li onclick="openTab('tab-protecao', this)"><i class="fas fa-shield-halved"></i></li>
+                <li onclick="abrirApp('com.dts.freefireth')"><i class="fas fa-play" style="color:var(--red-accent)"></i></li>
+            </ul>
+        </nav>
+
+        <main id="main-content">
+            <!-- ABA GAME -->
+            <div id="tab-game" class="tab-content active">
+                <h1>GEAX <span style="color:var(--red-accent)">PROJECT</span></h1>
+                <p style="font-size: 10px; color: gray; margin-bottom: 10px;">MOBILE PREMIUM EDITION</p>
+                
+                <div class="section-title">SENSIBILIDADES</div>
+                <div class="box-wrapper">
+                    <div class="slider-box">
+                        <div class="slider-info"><span>Forçar Atualização da Tela</span> <span id="v1">0.hz</span></div>
+                        <input type="range" min="0" max="240" value="0" class="play-click" oninput="document.getElementById('v1').innerText=this.value+'.hz'">
+                    </div>
+                    <div class="slider-box">
+                        <div class="slider-info"><span>Sensibilidade do Jogo</span> <span id="v2">0</span></div>
+                        <input type="range" min="0" max="200" value="0" class="play-click" oninput="document.getElementById('v2').innerText=this.value+'.hz'">
+                    </div>
+                    <div class="slider-box">
+                        <div class="slider-info"><span>Sensibilidade Trick</span> <span id="v3">0.sv</span></div>
+                        <input type="range" min="0" max="100" value="0" class="play-click" oninput="document.getElementById('v3').innerText=this.value+'.sv'">
+                    </div>
+                </div>
+            </div>
+
+            <!-- ABA SENSI -->
+            <div id="tab-sensi" class="tab-content">
+                <h1 style="color:var(--red-accent)">SENSIBILIDADE VIP</h1>
+                <div class="section-title">AJUSTE FINO</div>
+                <div class="box-wrapper">
+                    <div class="slider-box"><div class="slider-info"><span>Geral</span> <span id="g1">90</span></div><input type="range" value="90" class="play-click" oninput="document.getElementById('g1').innerText=this.value"></div>
+                    <div class="slider-box"><div class="slider-info"><span>Red Dot</span> <span id="g2">85</span></div><input type="range" value="85" class="play-click" oninput="document.getElementById('g2').innerText=this.value"></div>
+                    <div class="slider-box"><div class="slider-info"><span>Mira 2x</span> <span id="g3">112</span></div><input type="range" value="112" max="200" class="play-click" oninput="document.getElementById('g3').innerText=this.value"></div>
+                    <div class="slider-box"><div class="slider-info"><span>Mira 4x</span> <span id="g4">123</span></div><input type="range" value="123" max="200" class="play-click" oninput="document.getElementById('g4').innerText=this.value"></div>
+                    <div class="slider-box"><div class="slider-info"><span>AWM</span> <span id="g5">0</span></div><input type="range" value="0" class="play-click" oninput="document.getElementById('g5').innerText=this.value"></div>
+                </div>
+                <div class="btn-animated-container"><button class="btn-animated" onclick="op()">INJETAR SENSI X</button></div>
+                <div class="btn-animated-container"><button class="btn-animated" onclick="op()">INJETAR SENSI Y</button></div>
+            </div>
+
+            <!-- ABA FUNÇÕES -->
+            <div id="tab-funcoes" class="tab-content">
+                <h1>ELITE <span style="color:var(--red-accent)">FUNCTIONS</span></h1>
+                <div class="section-title">ARSENAL DE COMBATE</div>
+                <div class="grid-2">
+                    <div class="box-item"><div class="box-info"><h3>Trick Rage</h3><p>Ajuste agressivo rápido.</p></div><label class="switch"><input type="checkbox" onchange="op()"><span class="slider"></span></label></div>
+                    <div class="box-item"><div class="box-info"><h3>Regedit VIP</h3><p>Otimização de registro.</p></div><label class="switch"><input type="checkbox" onchange="op()"><span class="slider"></span></label></div>
+                    <div class="box-item"><div class="box-info"><h3>Legit Aimbot</h3><p>Auxílio indetectável.</p></div><label class="switch"><input type="checkbox" onchange="op()"><span class="slider"></span></label></div>
+                    <div class="box-item"><div class="box-info"><h3>Aimlock Legit</h3><p>Trava natural na cabeça.</p></div><label class="switch"><input type="checkbox" onchange="op()"><span class="slider"></span></label></div>
+                    <div class="box-item"><div class="box-info"><h3>AimTrick</h3><p>Correção de trajetória.</p></div><label class="switch"><input type="checkbox" onchange="op()"><span class="slider"></span></label></div>
+                    <div class="box-item"><div class="box-info"><h3>AimTrick Pro</h3><p>Algoritmos avançados.</p></div><label class="switch"><input type="checkbox" onchange="op()"><span class="slider"></span></label></div>
+                    <div class="box-item"><div class="box-info"><h3>AimGeax Ultra</h3><p>Alxilio Trick.</p></div><label class="switch"><input type="checkbox" onchange="op()"><span class="slider"></span></label></div>
+                    <div class="box-item"><div class="box-info"><h3>AimHelp</h3><p>Advanced Sensi!</p></div><label class="switch"><input type="checkbox" onchange="op()"><span class="slider"></span></label></div>
+                </div>
+                <div class="btn-animated-container" style="margin-top:20px"><button class="btn-animated" onclick="op()">🔥 INJETAR REGETRICK FULL</button></div>
+            </div>
+
+            <!-- ABA PROTEÇÃO -->
+            <div id="tab-protecao" class="tab-content">
+                <h1>SISTEMA DE <span style="color:var(--red-accent)">PROTEÇÃO</span></h1>
+                <div class="section-title">ANTI-BANIMENTO</div>
+                <div class="box-wrapper">
+                    <div style="display:flex; justify-content:space-between; font-size:11px; margin-bottom:10px"><span>Nível de Segurança</span> <span style="color:var(--red-accent);font-weight:bold;">100% SECURE</span></div>
+                    <input type="range" value="100" style="width:100%; pointer-events:none; accent-color:#00ff00;">
+                    <div class="btn-animated-container"><button class="btn-animated" id="btnInject" onclick="startInjection()"><i class="fas fa-shield-alt"></i> ATIVAR LICENÇA LEGIT GEAX</button></div>
+                    <div id="console-log"></div>
+                </div>
+                <div class="section-title">CÓDIGOS DE PROTEÇÃO GEAX</div>
+                <div class="box-wrapper">
+                    <div class="code-row"><span>ShadowGuard v3.1</span> <span class="code-status">disable</span></div>
+                    <div class="code-row"><span>PhantomCore Legit</span> <span class="code-status">disable</span></div>
+                    <div class="code-row"><span>NovaGuard Bypass</span> <span class="code-status">disable</span></div>
+                    <div class="code-row"><span>VoidSecurity Kernel</span> <span class="code-status">disable</span></div>
+                </div>
+            </div>
+        </main>
+    </div>
+
+    <div id="toast-container"></div>
+
+    <script>
+        // AUTO-LOADER
+        window.onload = () => {
+            let width = 0;
+            const bar = document.getElementById('progress-bar');
+            const status = document.getElementById('loader-status');
+            const interval = setInterval(() => {
+                if (width >= 100) {
+                    clearInterval(interval);
+                    document.getElementById('loader-screen').style.opacity = '0';
+                    setTimeout(() => {
+                        document.getElementById('loader-screen').style.display = 'none';
+                        document.getElementById('app-container').style.display = 'flex';
+                        showToast("Geax Mobile Carregado!");
+                    }, 500);
+                } else {
+                    width += 2;
+                    bar.style.width = width + '%';
+                    if(width > 70) status.innerText = "BYPASS ATIVADO...";
+                    else if(width > 40) status.innerText = "VERIFICANDO LICENÇA...";
+                }
+            }, 40);
+        };
+
+        function openTab(tabId, el) {
+            document.querySelectorAll('.tab-content').forEach(t => t.classList.remove('active'));
+            document.querySelectorAll('.nav-links li').forEach(l => l.classList.remove('active'));
+            document.getElementById(tabId).classList.add('active');
+            el.classList.add('active');
+            playClick();
+        }
+
+        const audioCtx = new (window.AudioContext || window.webkitAudioContext)();
+        function playClick() {
+            const osc = audioCtx.createOscillator();
+            const gain = audioCtx.createGain();
+            osc.frequency.setValueAtTime(600, audioCtx.currentTime);
+            gain.gain.exponentialRampToValueAtTime(0.01, audioCtx.currentTime + 0.1);
+            osc.connect(gain); gain.connect(audioCtx.destination);
+            osc.start(); osc.stop(audioCtx.currentTime + 0.1);
+        }
+
+        function showToast(m) {
+            const t = document.createElement('div'); t.className = 'toast'; t.innerText = m;
+            document.getElementById('toast-container').appendChild(t);
+            setTimeout(() => t.remove(), 2500);
+        }
+
+        function op() { showToast("Módulo Aplicado!"); playClick(); }
+
+        async function startInjection() {
+            const btn = document.getElementById('btnInject');
+            const log = document.getElementById('console-log');
+            const statuses = document.querySelectorAll('.code-status');
+            btn.disabled = true; btn.innerText = "INJETANDO...";
+            log.style.display = 'block';
+            
+            const lines = ["> Verificando obfs...", "> Bypass local...", "> Injetando códigos...", "> Sucesso!"];
+            for (let i = 0; i < statuses.length; i++) {
+                const d = document.createElement('div');
+                d.innerText = lines[Math.floor(Math.random() * lines.length)];
+                log.prepend(d);
+                statuses[i].innerText = "injected";
+                statuses[i].classList.add('injected');
+                await new Promise(r => setTimeout(r, 600));
+            }
+            btn.innerText = "LICENÇA ATIVA";
+            showToast("Proteção 100% Ativa!");
+        }
+
+        // FUNDO ANIMADO
+        const canvas = document.getElementById('falling-sticks');
+        const ctx = canvas.getContext('2d');
+        let sticks = [];
+        function resize() { canvas.width = window.innerWidth; canvas.height = window.innerHeight; }
+        window.onresize = resize; resize();
+
+        class Stick {
+            constructor() { this.x = Math.random() * canvas.width; this.y = Math.random() * canvas.height; this.s = Math.random() * 2 + 1; }
+            update() { this.y += this.s; if(this.y > canvas.height) this.y = -20; }
+            draw() { ctx.fillStyle = '#ff0000'; ctx.fillRect(this.x, this.y, 1, 15); }
+        }
+        for(let i=0; i<40; i++) sticks.push(new Stick());
+        function anim() { ctx.clearRect(0,0,canvas.width,canvas.height); sticks.forEach(s=>{s.update();s.draw();}); requestAnimationFrame(anim); }
+        anim();
+
+        function abrirApp(pkg) {
+    playClick();
+    showToast("Abrindo Free Fire...");
+
+    // Cria um elemento de link oculto no HTML
+    const link = document.createElement('a');
+    
+    // Protocolo específico para disparar o app direto pelo pacote
+    link.href = `intent:#Intent;package=${pkg};end`;
+    
+    // Define que deve ser tratado pelo sistema Android
+    link.rel = "external"; 
+
+    // Adiciona ao corpo da página, clica e remove
+    document.body.appendChild(link);
+    link.click();
+    document.body.removeChild(link);
+}
+
+    </script>
+</body>
+</html>
